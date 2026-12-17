@@ -1,0 +1,16 @@
+{
+  "name": "InsureWise",
+  "short_name": "InsureWise",
+  "description": "Understand Your Coverage. Protect Your Money. Car insurance education, policy comparison, calculators, claim prep, document organizer, and reminders.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#071321",
+  "theme_color": "#071321",
+  "icons": [
+    {
+      "src": "./assets/ic_insurewise_fg.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

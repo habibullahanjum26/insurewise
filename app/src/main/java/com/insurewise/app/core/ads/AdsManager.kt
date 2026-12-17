@@ -188,121 +188,18 @@ class AdsManager @Inject constructor(
         return builder.build()
     }
 
-    private fun preloadChapterEndInterstitialFromPrefs() {
-        scope.launch {
-            val personalized = try {
-                preferencesDataStore.settingsFlow.first().personalizedAdsConsent
-            } catch (_: Throwable) {
-                false
-            }
-            withContext(Dispatchers.Main) {
-                preloadChapterEndInterstitial(personalized)
-            }
-        }
-    }
-
+    // Interstitial ads are disabled by owner decision (banner only).
+    // These stubs keep existing call sites working without loading or showing any full-screen ad.
     fun preloadChapterEndInterstitial(personalizedAdsAllowed: Boolean) {
-        // Interstitial ads are disabled by owner decision (banner only).
-        return
-        if (!_canRequestAds.value || !_isSdkInitialized.value) return
-        if (cachedChapterEndInterstitial != null) return
-        if (!isLoadingInterstitial.compareAndSet(false, true)) return
-
-        try {
-            val adUnitId = context.getString(R.string.gam_chapter_end_interstitial_unit_id)
-            AdManagerInterstitialAd.load(
-                context,
-                adUnitId,
-                buildAdManagerAdRequest(personalizedAdsAllowed),
-                object : AdManagerInterstitialAdLoadCallback() {
-                    override fun onAdLoaded(ad: AdManagerInterstitialAd) {
-                        Log.d(TAG, "Interstitial loaded: $adUnitId")
-                        cachedChapterEndInterstitial = ad
-                        isLoadingInterstitial.set(false)
-                    }
-
-                    override fun onAdFailedToLoad(error: LoadAdError) {
-                        Log.e(
-                            TAG,
-                            "Interstitial failed ($adUnitId): code=${error.code}, msg=${error.message}, info=${error.responseInfo}"
-                        )
-                        cachedChapterEndInterstitial = null
-                        isLoadingInterstitial.set(false)
-                    }
-                }
-            )
-        } catch (_: Throwable) {
-            cachedChapterEndInterstitial = null
-            isLoadingInterstitial.set(false)
-        }
+        // No-op: interstitial disabled.
     }
 
-    /**
-     * Shows the Chapter End full-screen GAM interstitial at natural chapter transitions.
-     * Enforces a 60-second cooldown and never blocks navigation if an ad is unavailable.
-     */
     fun showChapterEndInterstitial(
         activity: Activity?,
         personalizedAdsAllowed: Boolean,
         onContinue: () -> Unit
     ) {
-        // Interstitial ads are disabled by owner decision (banner only): continue immediately.
         onContinue()
-        return
-        if (activity == null || activity.isFinishing || activity.isDestroyed) {
-            onContinue()
-            return
-        }
-        if (!_canRequestAds.value || !_isSdkInitialized.value) {
-            onContinue()
-            return
-        }
-
-        val now = SystemClock.elapsedRealtime()
-        val cooldownElapsed = lastInterstitialShownElapsedMs == 0L ||
-            (now - lastInterstitialShownElapsedMs) >= INTERSTITIAL_COOLDOWN_MS
-        if (!cooldownElapsed) {
-            onContinue()
-            return
-        }
-
-        val ad = cachedChapterEndInterstitial
-        if (ad == null) {
-            preloadChapterEndInterstitial(personalizedAdsAllowed)
-            onContinue()
-            return
-        }
-
-        cachedChapterEndInterstitial = null
-        val continued = AtomicBoolean(false)
-        val safeContinue = {
-            if (continued.compareAndSet(false, true)) {
-                onContinue()
-            }
-        }
-
-        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-            override fun onAdShowedFullScreenContent() {
-                lastInterstitialShownElapsedMs = SystemClock.elapsedRealtime()
-            }
-
-            override fun onAdDismissedFullScreenContent() {
-                safeContinue()
-                preloadChapterEndInterstitial(personalizedAdsAllowed)
-            }
-
-            override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                safeContinue()
-                preloadChapterEndInterstitial(personalizedAdsAllowed)
-            }
-        }
-
-        try {
-            ad.show(activity)
-        } catch (_: Throwable) {
-            safeContinue()
-            preloadChapterEndInterstitial(personalizedAdsAllowed)
-        }
     }
 }
 

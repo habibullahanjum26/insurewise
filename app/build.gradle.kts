@@ -47,9 +47,10 @@ android {
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      // Production Google Ad Manager (Network 23363904211) ad unit paths
-      resValue("string", "gam_chapter_start_unit_id", "/23363904211/23409976895")
-      resValue("string", "gam_chapter_end_interstitial_unit_id", "/23363904211/23409978386")
+      // Production Google Ad Manager (Network 23406891061) banner ad unit path
+      resValue("string", "gam_chapter_start_unit_id", "/23406891061/InsureWise_ChapterStart_Center")
+      // Interstitial disabled by owner decision; placeholder kept only so the resource exists.
+      resValue("string", "gam_chapter_end_interstitial_unit_id", "/23406891061/InsureWise_ChapterStart_Center")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio. Falls back to unsigned local release build when the upload keystore is absent.
       val releaseSigning = signingConfigs.getByName("release")

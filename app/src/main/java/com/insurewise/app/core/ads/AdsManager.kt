@@ -174,7 +174,6 @@ class AdsManager @Inject constructor(
             MobileAds.setRequestConfiguration(config)
             MobileAds.initialize(context) {
                 _isSdkInitialized.value = true
-                preloadChapterEndInterstitialFromPrefs()
             }
         } catch (_: Throwable) {
         }
@@ -203,6 +202,8 @@ class AdsManager @Inject constructor(
     }
 
     fun preloadChapterEndInterstitial(personalizedAdsAllowed: Boolean) {
+        // Interstitial ads are disabled by owner decision (banner only).
+        return
         if (!_canRequestAds.value || !_isSdkInitialized.value) return
         if (cachedChapterEndInterstitial != null) return
         if (!isLoadingInterstitial.compareAndSet(false, true)) return
@@ -245,6 +246,9 @@ class AdsManager @Inject constructor(
         personalizedAdsAllowed: Boolean,
         onContinue: () -> Unit
     ) {
+        // Interstitial ads are disabled by owner decision (banner only): continue immediately.
+        onContinue()
+        return
         if (activity == null || activity.isFinishing || activity.isDestroyed) {
             onContinue()
             return
